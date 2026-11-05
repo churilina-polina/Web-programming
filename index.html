@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2048</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app" id="app">
+
+    <header class="app-header">
+      <div class="app-header__brand">
+        <h1 class="app-title">2048</h1>
+        <p class="app-subtitle">Дойдите до плитки 2048</p>
+      </div>
+
+      <div class="scores">
+        <div class="score-card">
+          <span class="score-card__label">Счёт</span>
+          <span class="score-card__value" id="score">0</span>
+          <span class="score-card__gain" id="scoreGain" aria-hidden="true"></span>
+        </div>
+        <div class="score-card">
+          <span class="score-card__label">Лучший</span>
+          <span class="score-card__value" id="best">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar__buttons" role="group" aria-label="Действия">
+        <button class="round-btn" id="undoBtn" type="button" title="Отменить ход" aria-label="Отменить ход">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+        </button>
+        <button class="round-btn" id="restartBtn" type="button" title="Начать заново" aria-label="Начать заново">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button class="round-btn" id="recordsBtn" type="button" title="Таблица рекордов" aria-label="Таблица рекордов">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </button>
+      </div>
+
+      <p class="hint">
+        <span class="hint__desktop">Двигайте плитки стрелками на клавиатуре</span>
+        <span class="hint__mobile">Свайпайте по полю или жмите на стрелки</span>
+      </p>
+    </div>
+
+    <main class="game">
+      <section class="board" id="board" aria-label="Игровое поле">
+        <div class="board__field" id="field">
+          <div class="board__cells" id="cells"></div>
+          <div class="board__tiles" id="tiles"></div>
+        </div>
+
+        <div class="board__overlay" id="gameOverPanel" hidden>
+          <div class="over">
+            <h2 class="over__title">Игра окончена</h2>
+            <p class="over__message" id="overMessage" aria-live="polite"></p>
+
+            <form class="over__form" id="recordForm">
+              <label class="visually-hidden" for="playerName">Ваше имя</label>
+              <input class="over__input" id="playerName" type="text" maxlength="20" placeholder="Ваше имя" autocomplete="off" required>
+              <button class="btn" id="saveRecordBtn" type="submit">Сохранить результат</button>
+            </form>
+
+            <button class="round-btn round-btn--large" id="overRestartBtn" type="button" title="Начать заново" aria-label="Начать заново">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div class="dpad" id="dpad" role="group" aria-label="Управление стрелками">
+        <button class="dpad__btn dpad__btn--up" type="button" data-direction="up" aria-label="Вверх">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+        </button>
+        <button class="dpad__btn dpad__btn--left" type="button" data-direction="left" aria-label="Влево">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="dpad__btn dpad__btn--right" type="button" data-direction="right" aria-label="Вправо">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button class="dpad__btn dpad__btn--down" type="button" data-direction="down" aria-label="Вниз">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+    </main>
+
+  </div>
+
+  <div class="modal" id="leaderboard" role="dialog" aria-modal="true" aria-labelledby="leaderboardTitle" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__window">
+      <div class="modal__header">
+        <h2 class="modal__title" id="leaderboardTitle">Таблица рекордов</h2>
+        <button class="modal__close" id="closeLeaderboardBtn" type="button" aria-label="Закрыть таблицу рекордов" data-close-modal>&times;</button>
+      </div>
+
+      <p class="modal__empty" id="leaderboardEmpty">Рекордов пока нет. Доиграйте партию до конца и запишите свой результат!</p>
+
+      <table class="records" id="recordsTable">
+        <thead>
+          <tr>
+            <th scope="col">№</th>
+            <th scope="col">Имя</th>
+            <th scope="col">Очки</th>
+            <th scope="col">Дата</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="js/game.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
