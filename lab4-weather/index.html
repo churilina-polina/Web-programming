@@ -192,7 +192,8 @@
     </main>
 
     <footer class="app-footer">
-      Данные о погоде: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+      Данные о погоде: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.
+      Названия мест: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a>
     </footer>
   </div>
 
@@ -211,7 +212,7 @@
     <form class="city-form" novalidate autocomplete="off">
       <label class="city-form__label">Название города</label>
       <div class="city-form__row">
-        <input class="city-form__input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="60" placeholder="Например, Казань">
+        <input class="city-form__input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" maxlength="60" placeholder="Например, Казань" autocorrect="off" autocapitalize="words" spellcheck="false">
         <button class="btn btn--solid city-form__submit" type="submit"></button>
       </div>
       <p class="city-form__error" role="alert" hidden></p>

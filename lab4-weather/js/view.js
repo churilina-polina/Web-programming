@@ -220,7 +220,8 @@ const WeatherView = (() => {
     const info = el(
       "div",
       "hero__info",
-      el("h2", "hero__place", place.name),
+      place.city ? el("p", "hero__caption", place.name) : null,
+      el("h2", "hero__place", place.city || place.name),
       el("p", "hero__date", today),
       el("p", "hero__temperature", formatTemperature(current.temperature)),
       el("p", "hero__label", label),

@@ -17,6 +17,7 @@
 ## Данные
 
 [Open-Meteo](https://open-meteo.com/): прогноз и поиск городов, ключ API не нужен.
+[OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/): название города по координатам геолокации.
 
 ## Структура
 

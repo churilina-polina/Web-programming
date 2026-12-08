@@ -305,6 +305,14 @@ a {
   overflow-wrap: anywhere;
 }
 
+.hero__caption {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
 .hero__date,
 .hero__range {
   font-size: 0.85rem;

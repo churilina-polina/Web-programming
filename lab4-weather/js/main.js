@@ -33,6 +33,7 @@
   const places = () => (state.primary ? [state.primary, ...state.cities] : []);
   const activePlace = () => places().find((place) => place.id === state.activeId) || state.primary;
   const persist = () => WeatherStore.save(state);
+  const titleOf = (place) => place.city || place.name;
 
   function button(className, text, onClick) {
     const node = document.createElement("button");
@@ -57,7 +58,23 @@
 
   // ---------- Загрузка прогноза ----------
 
+  // если город по координатам определить не получилось, остаётся «Текущее местоположение»
+  async function resolveCityName(place) {
+    try {
+      const city = await WeatherApi.findCityName(place);
+      if (!city || state.primary !== place) return;
+
+      place.city = city;
+      persist();
+      shownView = "";
+      render();
+    } catch {
+      // прогноз работает и без названия
+    }
+  }
+
   async function loadWeather(place) {
+    if (place.id === "geo" && !place.city) resolveCityName(place);
     requestCounter += 1;
     const request = requestCounter;
     state.weather.set(place.id, { status: "loading", request });
@@ -92,7 +109,7 @@
       const tab = button("tab", "", () => selectPlace(place.id));
       tab.dataset.placeId = place.id;
       if (place.id === "geo") tab.append(WeatherView.icon("i-pin", "tab__icon"));
-      tab.append(document.createTextNode(place.name));
+      tab.append(document.createTextNode(titleOf(place)));
       if (active) tab.setAttribute("aria-current", "true");
 
       const item = document.createElement("li");
@@ -143,13 +160,13 @@
     shownView = view;
 
     if (!entry || entry.status === "loading") {
-      dom.weather.replaceChildren(WeatherView.renderLoading(place.name));
+      dom.weather.replaceChildren(WeatherView.renderLoading(titleOf(place)));
       return;
     }
 
     if (entry.status === "error") {
       WeatherView.applySky("cloudy", true);
-      dom.weather.replaceChildren(WeatherView.renderError(place.name, entry.message, () => loadWeather(place)));
+      dom.weather.replaceChildren(WeatherView.renderError(titleOf(place), entry.message, () => loadWeather(place)));
       return;
     }
 
@@ -278,8 +295,14 @@
   dom.addCityHolder.append(addForm.element);
   dom.addCityBtn.addEventListener("click", openModal);
   dom.refreshBtn.addEventListener("click", loadAll);
+  // окно закрывается, только если нажатие и началось, и закончилось на фоне или крестике
+  let pressedOnClose = false;
+  dom.modal.addEventListener("pointerdown", (event) => {
+    pressedOnClose = Boolean(event.target.closest("[data-close-modal]"));
+  });
   dom.modal.addEventListener("click", (event) => {
-    if (event.target.closest("[data-close-modal]")) closeModal();
+    // detail === 0 — «клик» с клавиатуры, без нажатия мышью
+    if ((pressedOnClose || event.detail === 0) && event.target.closest("[data-close-modal]")) closeModal();
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeModal();

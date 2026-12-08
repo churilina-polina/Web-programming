@@ -28,6 +28,7 @@ const CityForm = (() => {
     let highlighted = -1;
     let timer = null;
     let request = null;
+    let lastQuery = "";
 
     function showMessage(node, text) {
       node.textContent = text;
@@ -58,6 +59,7 @@ const CityForm = (() => {
       cancelSearch();
       closeList();
       input.value = "";
+      lastQuery = "";
       showError("");
       showMessage(status, "");
       submit.disabled = false;
@@ -137,14 +139,21 @@ const CityForm = (() => {
     }
 
     input.addEventListener("input", () => {
+      const query = input.value.trim();
+      // автозамена может прислать событие без изменения текста: список не должен пропадать
+      if (query === lastQuery) return;
+      lastQuery = query;
+
       cancelSearch();
       showError("");
       closeList();
       showMessage(status, "");
 
-      const query = input.value.trim();
       if (query.length >= MIN_QUERY_LENGTH) timer = setTimeout(() => search(query), DEBOUNCE_MS);
     });
+
+    // поле не теряет фокус при нажатии на подсказку, иначе список успевает измениться до клика
+    list.addEventListener("mousedown", (event) => event.preventDefault());
 
     input.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && !list.hidden) {

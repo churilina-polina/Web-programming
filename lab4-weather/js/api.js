@@ -3,6 +3,7 @@
 const WeatherApi = (() => {
   const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
   const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
+  const REVERSE_URL = "https://nominatim.openstreetmap.org/reverse";
   const TIMEOUT_MS = 10000;
   const FORECAST_DAYS = 7;
   const SUGGESTIONS_LIMIT = 6;
@@ -83,5 +84,11 @@ const WeatherApi = (() => {
       .slice(0, SUGGESTIONS_LIMIT);
   }
 
-  return { fetchForecast, searchCities };
+  async function findCityName({ lat, lon }) {
+    const params = new URLSearchParams({ format: "jsonv2", lat, lon, zoom: 10, "accept-language": "ru" });
+    const { address = {} } = await getJson(`${REVERSE_URL}?${params}`);
+    return address.city || address.town || address.village || address.municipality || address.state || "";
+  }
+
+  return { fetchForecast, searchCities, findCityName };
 })();
