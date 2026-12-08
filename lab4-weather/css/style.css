@@ -1,0 +1,989 @@
+/* ---------- Темы неба ---------- */
+
+body {
+  --sky-top: #a9cdf5;
+  --sky-bottom: #ffe1e6;
+  --ink: #2d2b4e;
+  --ink-soft: #5d5a7e;
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.85);
+  --line: rgba(255, 255, 255, 0.7);
+  --track: rgba(45, 43, 78, 0.12);
+  --error: #b3244d;
+}
+
+body[data-sky="sunny"] {
+  --sky-top: #7fc3fb;
+  --sky-bottom: #ffe0bd;
+}
+
+body[data-sky="cloudy"] {
+  --sky-top: #a9bbd6;
+  --sky-bottom: #e8ecf5;
+}
+
+body[data-sky="snowy"] {
+  --sky-top: #bcd3f0;
+  --sky-bottom: #f6f2fb;
+}
+
+body[data-sky="rainy"],
+body[data-sky="storm"],
+body[data-sky="night"],
+body[data-sky="night-cloudy"] {
+  --ink: #ffffff;
+  --ink-soft: rgba(255, 255, 255, 0.82);
+  --glass: rgba(20, 24, 56, 0.34);
+  --glass-strong: rgba(255, 255, 255, 0.94);
+  --line: rgba(255, 255, 255, 0.18);
+  --track: rgba(255, 255, 255, 0.18);
+  --error: #ffd0dc;
+}
+
+body[data-sky="rainy"] {
+  --sky-top: #4d5f87;
+  --sky-bottom: #8c9dbd;
+}
+
+body[data-sky="storm"] {
+  --sky-top: #2b2b4c;
+  --sky-bottom: #65608a;
+}
+
+body[data-sky="night"] {
+  --sky-top: #0f1537;
+  --sky-bottom: #46407a;
+}
+
+body[data-sky="night-cloudy"] {
+  --sky-top: #1b2240;
+  --sky-bottom: #515a7c;
+}
+
+/* ---------- Основа ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.4;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom)) fixed var(--sky-bottom);
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: progress;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.app {
+  position: relative;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.card {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1rem 2.5rem -1.8rem rgba(20, 24, 56, 0.6);
+}
+
+.app-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- Шапка и кнопки ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.topbar__title {
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.topbar__updated {
+  min-height: 1.1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.btn--glass {
+  background: var(--glass);
+  border-color: var(--line);
+}
+
+.btn--solid {
+  background: #6c63d9;
+  color: #ffffff;
+}
+
+.btn--solid:hover {
+  background: #574ec4;
+}
+
+.btn--link {
+  background: none;
+  text-decoration: underline;
+  color: var(--ink-soft);
+}
+
+.btn__icon {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.btn.is-loading .btn__icon {
+  animation: spin 0.9s linear infinite;
+}
+
+/* ---------- Вкладки городов ---------- */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tabs__list {
+  display: contents;
+}
+
+.tabs__item,
+.tab--add {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.tabs__item.is-active {
+  background: var(--glass-strong);
+  color: #2d2b4e;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.55rem 0.95rem;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.tab--add {
+  border-style: dashed;
+  border-color: var(--ink-soft);
+}
+
+.tab__icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.tabs__remove {
+  flex-shrink: 0;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin: 0 0.35rem 0 -0.55rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  line-height: 1;
+  opacity: 0.65;
+}
+
+.tabs__remove:hover {
+  opacity: 1;
+  background: var(--track);
+}
+
+/* ---------- Текущая погода ---------- */
+
+.weather {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.hero__place {
+  font-size: 1.35rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.hero__date,
+.hero__range {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.hero__temperature {
+  font-size: 4.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.hero__label {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.hero__icon {
+  width: 8rem;
+  height: 8rem;
+  animation: float 5s ease-in-out infinite;
+}
+
+.hero .cat {
+  width: 10rem;
+  height: 12.7rem;
+}
+
+/* ---------- Котик ---------- */
+
+.cat__glasses,
+.cat__hat,
+.cat__scarf,
+.cat__umbrella,
+.cat__zzz,
+.cat__eyes-closed {
+  display: none;
+}
+
+.cat--glasses .cat__glasses,
+.cat--winter .cat__hat,
+.cat--winter .cat__scarf,
+.cat--umbrella .cat__umbrella,
+.cat--asleep .cat__zzz,
+.cat--asleep .cat__eyes-closed {
+  display: inline;
+}
+
+.cat--asleep .cat__eyes-open {
+  display: none;
+}
+
+.cat__tail {
+  transform-origin: 138px 182px;
+  animation: tail 3.2s ease-in-out infinite;
+}
+
+.cat__eyes-open {
+  transform-origin: 100px 91px;
+  animation: blink 4.5s infinite;
+}
+
+.cat__zzz {
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes tail {
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-0.35rem);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Подробности ---------- */
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.detail {
+  padding: 0.8rem 0.75rem;
+  border-radius: 1.1rem;
+}
+
+.detail__title {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.detail__icon {
+  flex-shrink: 0;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.detail__value {
+  margin-top: 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.detail__note {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* ---------- Неделя ---------- */
+
+.week {
+  padding: 1.1rem 1.25rem;
+}
+
+.week__title {
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 7.5rem 4.2rem 2.8rem minmax(0, 1fr) 2.8rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  border-top: 1px solid var(--track);
+  font-weight: 700;
+}
+
+.day__sky {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.day__icon {
+  flex-shrink: 0;
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.day__icon,
+.hero__icon {
+  filter: drop-shadow(0 2px 3px rgba(45, 43, 78, 0.35));
+}
+
+.day__probability {
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+}
+
+.day__min {
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+.day__bar {
+  position: relative;
+  height: 0.45rem;
+  background: var(--track);
+  border-radius: 999px;
+}
+
+.day__bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #7ec8f8, #ffd36e, #ff9a76);
+  border-radius: 999px;
+}
+
+.day__now {
+  position: absolute;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: #ffffff;
+  border: 2px solid #2d2b4e;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- Загрузка, ошибка, первый запуск ---------- */
+
+.state,
+.onboarding {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2.25rem 1.25rem;
+  text-align: center;
+}
+
+.state .cat,
+.onboarding .cat {
+  width: 9rem;
+  height: 11.4rem;
+}
+
+.state__title,
+.onboarding__title {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.state__text,
+.onboarding__text {
+  max-width: 28rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.state--error .state__title {
+  color: var(--error);
+}
+
+.spinner {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0.3rem solid var(--track);
+  border-top-color: #6c63d9;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ---------- Форма города ---------- */
+
+.city-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 28rem;
+  text-align: left;
+  color: #2d2b4e;
+}
+
+.city-form__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.onboarding .city-form__label {
+  color: var(--ink-soft);
+}
+
+.city-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.city-form__input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 0.7rem 1rem;
+  background: #ffffff;
+  border: 2px solid #dcd8f2;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.city-form__input:focus {
+  outline: none;
+  border-color: #6c63d9;
+}
+
+.city-form__input[aria-invalid="true"] {
+  border-color: #d0416a;
+}
+
+.city-form__submit {
+  flex: 0 0 auto;
+}
+
+.city-form__error,
+.city-form__status {
+  padding: 0 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.city-form__error {
+  color: #b3244d;
+}
+
+.onboarding .city-form__error {
+  color: var(--error);
+}
+
+.city-form__status {
+  color: #6a6690;
+}
+
+.onboarding .city-form__status {
+  color: var(--ink-soft);
+}
+
+.city-form__list {
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e4e1f5;
+  border-radius: 1rem;
+}
+
+.city-option {
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+}
+
+.city-option + .city-option {
+  border-top: 1px solid #efedf9;
+}
+
+.city-option:hover,
+.city-option.is-active {
+  background: #efedfd;
+}
+
+.city-option__name {
+  font-weight: 800;
+}
+
+.city-option__place {
+  font-size: 0.78rem;
+  color: #6a6690;
+}
+
+/* ---------- Модальное окно ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 1rem 1rem;
+}
+
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 24, 56, 0.5);
+}
+
+.modal__window {
+  position: relative;
+  width: 100%;
+  max-width: 30rem;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 1.25rem;
+  background: #fbfaff;
+  border-radius: 1.5rem;
+  color: #2d2b4e;
+}
+
+.modal__window .city-form {
+  max-width: none;
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.modal__title {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.modal__close {
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.modal__close:hover {
+  background: #efedfd;
+}
+
+/* ---------- Анимации неба ---------- */
+
+.sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky span {
+  position: absolute;
+  display: block;
+}
+
+.sky__sun {
+  top: -9rem;
+  right: -7rem;
+  width: 24rem;
+  height: 24rem;
+  background: radial-gradient(circle, rgba(255, 243, 176, 0.95) 0 22%, rgba(255, 214, 130, 0.45) 40%, transparent 68%);
+  border-radius: 50%;
+  animation: pulse 6s ease-in-out infinite;
+}
+
+.sky__cloud {
+  left: 0;
+  width: 11rem;
+  height: 3.4rem;
+  background: #ffffff;
+  border-radius: 999px;
+  filter: blur(3px);
+  animation: drift linear infinite;
+}
+
+.sky__cloud::before,
+.sky__cloud::after {
+  content: "";
+  position: absolute;
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+.sky__cloud::before {
+  left: 1.8rem;
+  top: -2rem;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.sky__cloud::after {
+  right: 1.6rem;
+  top: -1.2rem;
+  width: 3.4rem;
+  height: 3.4rem;
+}
+
+body[data-sky="rainy"] .sky__cloud,
+body[data-sky="storm"] .sky__cloud,
+body[data-sky="night"] .sky__cloud,
+body[data-sky="night-cloudy"] .sky__cloud {
+  filter: blur(6px) brightness(0.6);
+}
+
+.sky__drop {
+  top: -8%;
+  width: 2px;
+  height: 1.3rem;
+  background: linear-gradient(transparent, rgba(215, 235, 255, 0.85));
+  border-radius: 2px;
+  animation: fall linear infinite;
+}
+
+.sky__flake {
+  top: -4%;
+  width: 0.6rem;
+  height: 0.6rem;
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0.4rem rgba(120, 150, 210, 0.6);
+  animation: snowfall linear infinite;
+}
+
+.sky__star {
+  width: 3px;
+  height: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+.sky__flash {
+  inset: 0;
+  background: #e9e6ff;
+  opacity: 0;
+  animation: flash 7s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: -14rem 0;
+  }
+
+  to {
+    translate: 100vw 0;
+  }
+}
+
+@keyframes fall {
+  to {
+    top: 106%;
+  }
+}
+
+@keyframes snowfall {
+  50% {
+    translate: 1.5rem 0;
+  }
+
+  to {
+    top: 104%;
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes flash {
+  0%,
+  91%,
+  94%,
+  100% {
+    opacity: 0;
+  }
+
+  92%,
+  95% {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- Адаптив ---------- */
+
+@media (max-width: 720px) {
+  .details {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .detail {
+    grid-column: span 2;
+  }
+
+  .detail:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 600px) {
+  .tabs {
+    gap: 0.4rem;
+  }
+
+  .tab {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.8rem;
+  }
+
+  .tabs__remove {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0 0.2rem 0 -0.45rem;
+  }
+
+  .hero {
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    text-align: center;
+    padding: 1.25rem 1rem;
+  }
+
+  .hero__info {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .hero__icon {
+    width: 7rem;
+    height: 7rem;
+    align-self: center;
+  }
+
+  .hero .cat {
+    width: 8.5rem;
+    height: 10.8rem;
+  }
+
+  .week {
+    padding: 1rem 0.8rem;
+  }
+
+  .day {
+    grid-template-columns: 4.9rem 3.9rem 2.4rem minmax(0, 1fr) 2.4rem;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+  }
+
+  .day__icon {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail,
+  .detail:nth-child(n + 4) {
+    grid-column: auto;
+  }
+
+  .detail:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .day {
+    grid-template-columns: 4.2rem 2rem 2.2rem minmax(0, 1fr) 2.2rem;
+  }
+
+  .day__probability {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky__drop,
+  .sky__flake,
+  .sky__cloud,
+  .sky__flash {
+    display: none;
+  }
+
+  .hero__icon,
+  .cat__tail,
+  .sky__sun {
+    animation: none;
+  }
+}
